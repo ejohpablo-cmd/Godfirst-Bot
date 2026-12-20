@@ -144,3 +144,40 @@ app.get("/test", async (req, res) => {
 });
 
 app.listen(process.env.PORT || 3000, () => console.log("Godfirst running on port 3000"));
+
+// WhatsApp webhook
+app.get("/webhook", (req, res) => {
+  if (
+    req.query["hub.mode"] === "subscribe" &&
+    req.query["hub.verify_token"] === process.env.VERIFY_TOKEN
+  ) {
+    return res.status(200).send(req.query["hub.challenge"]);
+  }
+  res.sendStatus(403);
+});
+
+app.post("/webhook", async (req, res) => {
+  res.sendStatus(200);
+  try {
+    const msg = req.body.entry?.[0]?.changes?.[0]?.value?.messages?.[0];
+    if (!msg || msg.type !== "text") return;
+    const reply = await handleMessage(msg.from, msg.text.body);
+    await fetch(
+      `https://graph.facebook.com/v21.0/${process.env.PHONE_NUMBER_ID}/messages`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + process.env.WHATSAPP_TOKEN,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          messaging_product: "whatsapp",
+          to: msg.from,
+          text: { body: reply },
+        }),
+      }
+    );
+  } catch (e) {
+    console.error(e);
+  }
+});
