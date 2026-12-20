@@ -183,3 +183,7 @@ app.post("/webhook", async (req, res) => {
     console.error("Webhook error:", e);
   }
 });
+
+app.get("/privacy", (req, res) => {
+  res.send("<h1>Godfirst Privacy Policy</h1><p>Godfirst is a personal WhatsApp bot. It only processes the messages sent to it in order to reply to commands. It does not sell or share personal data. Contact: ejohpablo@gmail.com</p>");
+});
