@@ -143,4 +143,4 @@ app.get("/test", async (req, res) => {
   res.type("text/plain").send(reply);
 });
 
-app.listen(3000, () => console.log("Godfirst running on port 3000"));
+app.listen(process.env.PORT || 3000, () => console.log("Godfirst running on port 3000"));
