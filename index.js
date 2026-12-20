@@ -161,8 +161,9 @@ app.post("/webhook", async (req, res) => {
   try {
     const msg = req.body.entry?.[0]?.changes?.[0]?.value?.messages?.[0];
     if (!msg || msg.type !== "text") return;
+    console.log("Incoming:", msg.from, msg.text.body);
     const reply = await handleMessage(msg.from, msg.text.body);
-    await fetch(
+    const r = await fetch(
       `https://graph.facebook.com/v21.0/${process.env.PHONE_NUMBER_ID}/messages`,
       {
         method: "POST",
@@ -177,7 +178,8 @@ app.post("/webhook", async (req, res) => {
         }),
       }
     );
+    console.log("Send result:", r.status, await r.text());
   } catch (e) {
-    console.error(e);
+    console.error("Webhook error:", e);
   }
 });
